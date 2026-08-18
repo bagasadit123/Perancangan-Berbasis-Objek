@@ -1,0 +1,23 @@
+Diagram behavioral yang menunjukkan interaksi antar objek berdasarkan urutan waktu.
+
+sequenceDiagram
+    autonumber
+    actor Anggota
+    participant UI as Interface Pinjam
+    participant Sistem as Sistem Kontroler
+    participant DB as Database/Katalog
+
+    Anggota->>UI: Masukkan ID Buku
+    UI->>Sistem: validasiPermintaan(idBuku, idAnggota)
+    activate Sistem
+    Sistem->>DB: cekKetersediaan(idBuku)
+    activate DB
+    DB-->>Sistem: status tersedia (true)
+    deactivate DB
+    
+    Sistem->>DB: kurangiStok(idBuku)
+    Sistem->>DB: buatRecordPeminjaman()
+    
+    Sistem-->>UI: Konfirmasi Berhasil
+    deactivate Sistem
+    UI-->>Anggota: Tampilkan Struk/Status Pinjam

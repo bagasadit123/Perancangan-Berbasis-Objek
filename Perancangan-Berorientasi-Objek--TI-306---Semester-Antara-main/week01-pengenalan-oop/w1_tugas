@@ -1,0 +1,109 @@
+// Minggu 1 — Pengenalan Perancangan Berorientasi Objek
+// Studi kasus: SIPUSTAKA (Sistem Perpustakaan Digital)
+// Tujuan: membandingkan pendekatan PROSEDURAL vs BERORIENTASI OBJEK
+// untuk kasus yang sama: menghitung denda keterlambatan pengembalian buku.
+
+console.log("=== BAGIAN A: Pendekatan PROSEDURAL ===\n");
+
+// Pendekatan prosedural: data (plain object) dan fungsi (logika) terpisah.
+function buatPeminjamanProsedural(judulBuku, tanggalPinjam, tanggalKembali, kategori = "Umum") {
+  return { judulBuku, tanggalPinjam, tanggalKembali, kategori }; //menambahkan kategori
+  
+}
+
+function hitungDendaProsedural(peminjaman, tarifPerHari = 500) {
+  const batasHari = 7;
+  const selisihHari = Math.floor(
+    (peminjaman.tanggalKembali - peminjaman.tanggalPinjam) / (1000 * 60 * 60 * 24)
+  );
+  const telat = Math.max(0, selisihHari - batasHari);
+
+  // Aturan tugas: buku kategori "Referensi" -> tarif denda x2
+  const tarifAkhir = peminjaman.kategori === "Referensi" ? tarifPerHari * 2 : tarifPerHari;
+
+  return telat * tarifAkhir;
+}
+
+const pinjam1 = buatPeminjamanProsedural(
+  "Clean Code",
+  new Date("2026-01-01"),
+  new Date("2026-01-12")
+);
+console.log(`Denda (prosedural): Rp${hitungDendaProsedural(pinjam1)}`);
+console.log(
+  "Masalah: data & logika terpisah — siapa pun bisa lupa memanggil fungsi yang\n" +
+  "benar, dan tidak ada yang menjaga konsistensi aturan bisnisnya.\n"
+);
+
+const pinjam1Ref = buatPeminjamanProsedural(
+  "Kamus Bahasa Indonesia",
+  new Date("2026-01-01"),
+  new Date("2026-01-12"),
+  "Referensi"
+);
+console.log(`Denda (prosedural, kategori Referensi): Rp${hitungDendaProsedural(pinjam1Ref)}\n`);
+
+console.log("=== BAGIAN B: Pendekatan BERORIENTASI OBJEK ===\n");
+
+// Pendekatan OOP: data (atribut) dan perilaku (method) dibungkus jadi satu class.
+class PeminjamanBuku {
+  #tarifPerHariTelat = 500;
+  #batasHariPeminjaman = 7;
+
+  constructor(judulBuku, tanggalPinjam, tanggalKembali, kategori = "Umum") {
+    this.judulBuku = judulBuku;
+    this.tanggalPinjam = tanggalPinjam;
+    this.tanggalKembali = tanggalKembali;
+    this.kategori = kategori;
+  }
+
+  #hitungSelisihHari() {
+    return Math.floor(
+      (this.tanggalKembali - this.tanggalPinjam) / (1000 * 60 * 60 * 24)
+    );
+  }
+
+  // Aturan tugas: kategori "Referensi" -> tarif x2 (logika "menempel" pada object)
+  #getTarifEfektif() {
+    return this.kategori === "Referensi"
+      ? this.#tarifPerHariTelat * 2
+      : this.#tarifPerHariTelat;
+  }
+
+  hitungDenda() {
+    const telat = Math.max(0, this.#hitungSelisihHari() - this.#batasHariPeminjaman);
+    return telat * this.#getTarifEfektif();
+  }
+}
+
+const pinjam2 = new PeminjamanBuku(
+  "Clean Code",
+  new Date("2026-01-01"),
+  new Date("2026-01-12")
+);
+console.log(`Denda (OOP): Rp${pinjam2.hitungDenda()}`);
+console.log(
+  "Keuntungan: logika denda 'menempel' pada objeknya sendiri (encapsulation);\n" +
+  "tarif & batas hari jadi private (#) sehingga tidak bisa diubah sembarangan\n" +
+  "dari luar object.\n"
+);
+
+const pinjam2Ref = new PeminjamanBuku(
+  "Kamus Bahasa Indonesia",
+  new Date("2026-01-01"),
+  new Date("2026-01-12"),
+  "Referensi"
+);
+console.log(`Denda (OOP, kategori Referensi): Rp${pinjam2Ref.hitungDenda()}\n`);
+
+console.log("=== TUGAS LATIHAN ===");
+console.log("1. Tambahkan aturan: jika buku berkategori 'Referensi', tarif denda x2.  -> SUDAH diterapkan di atas");
+console.log("2. Implementasikan aturan yang sama dengan gaya prosedural, lalu");
+console.log("   bandingkan mana yang lebih mudah dijaga saat aturan bisnis berkembang.");
+console.log(
+  "\nPerbandingan: pada versi prosedural, aturan tarif harus ditambahkan di dalam\n" +
+  "fungsi hitungDendaProsedural DAN memastikan data 'kategori' selalu disertakan\n" +
+  "saat objek dibuat — mudah lupa jika ada banyak pemanggil. Pada versi OOP,\n" +
+  "aturan cukup ditambahkan sekali di dalam class (method #getTarifEfektif),\n" +
+  "dan seluruh kode yang memakai class ini otomatis ikut benar tanpa diubah."
+);

@@ -1,0 +1,25 @@
+flowchart TD
+    A["Anggota"]
+    P["Pustakawan"]
+    S["Sistem Notifikasi"]
+
+    UC1["Login"]
+    UC2["Cari Buku"]
+    UC3["Pinjam Buku"]
+    UC4["Kembalikan Buku"]
+    UC5["Kelola Data Buku"]
+    UC6["Kelola Data Anggota"]
+    UC7["Bayar Denda"]
+
+    A --> UC1
+    A --> UC2
+    A --> UC3
+    A --> UC4
+    
+    P --> UC1
+    P --> UC5
+    P --> UC6
+    
+    UC3 -.->|include| UC1
+    UC4 -.->|extend unexpected| UC7
+    UC3 --> S
